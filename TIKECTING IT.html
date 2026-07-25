@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Support - Ticketing System (Offline)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- SheetJS (XLSX) untuk Export Excel Offline -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="h-full flex flex-col overflow-hidden text-slate-800">
+
+    <div class="flex h-screen w-screen overflow-hidden">
+        
+        <!-- SIDEBAR (Navigasi) -->
+        <aside class="w-64 bg-slate-900 text-slate-300 flex flex-col flex-shrink-0 hidden md:flex">
+            <!-- Header Sidebar -->
+            <div class="h-16 flex items-center px-6 border-b border-slate-800 space-x-3">
+                <svg class="w-8 h-8 text-sky-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                <div>
+                    <h1 class="font-bold text-white tracking-wide text-sm">HELPDESK IT</h1>
+                    <p class="text-xs text-sky-400">Offline Ticketing App</p>
+                </div>
+            </div>
+
+            <!-- Menu Navigasi -->
+            <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+                <button onclick="switchTab('dashboard')" id="nav-dashboard" class="w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors bg-sky-600 text-white">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z"></path></svg>
+                    Dasbor Utama
+                </button>
+
+                <button onclick="switchTab('list')" id="nav-list" class="w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors hover:bg-slate-800 hover:text-white text-slate-300">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                    Daftar Tiket
+                </button>
+
+                <button onclick="openCreateModal()" class="w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                    Buat Tiket Baru
+                </button>
+
+                <div class="pt-4 border-t border-slate-800 my-4"></div>
+
+                <button onclick="switchTab('staff')" id="nav-staff" class="w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors hover:bg-slate-800 hover:text-white text-slate-300">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    Teknisi & Staf
+                </button>
+
+                <button onclick="switchTab('export-import')" id="nav-export-import" class="w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors hover:bg-slate-800 hover:text-white text-slate-300">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2a4 4 0 10-8 0v2m8-2v2m7-2h3M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H5a2 2 0 00-2 2v5a2 2 0 002 2z"></path></svg>
+                    Laporan & Cadangan
+                </button>
+            </nav>
+
+            <div class="p-4 border-t border-slate-800 text-xs text-slate-500 text-center">
+                IT Ticketing v1.1.0
+            </div>
+        </aside>
+
+        <!-- KONTEN AREA UTAMA -->
+        <main class="flex-1 flex flex-col overflow-hidden bg-slate-50">
+            <!-- Header Atas (Navigasi Mobile & Info User) -->
+            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 flex-shrink-0">
+                <div class="flex items-center md:hidden space-x-3">
+                    <button id="mobile-menu-btn" onclick="toggleMobileSidebar()" class="text-slate-600 focus:outline-none">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                    </button>
+                    <span class="font-bold text-slate-900 text-sm tracking-wide">IT SUPPORT</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-2 text-slate-500 text-sm">
+                    <span class="font-medium text-slate-700">Selamat Datang di Portal Offline IT Support Helpdesk</span>
+                </div>
+
+                <div class="flex items-center space-x-4">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
+                        <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full mr-1.5 animate-pulse"></span>
+                        Mode Offline Aktif
+                    </span>
+                    <button onclick="openCreateModal()" class="md:hidden bg-sky-600 hover:bg-sky-700 text-white px-3 py-1.5 rounded text-xs font-medium">
+                        + Tiket
+                    </button>
+                </div>
+            </header>
+
+            <!-- Mobile Sidebar Overlay -->
+            <div id="mobile-sidebar" class="fixed inset-0 z-40 hidden md:hidden">
+                <div class="fixed inset-0 bg-slate-900 bg-opacity-50" onclick="toggleMobileSidebar()"></div>
+                <nav class="relative flex flex-col w-64 max-w-xs h-full bg-slate-900 text-slate-300 p-4">
+                    <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-800">
+                        <span class="font-bold text-white text-lg">IT HELPDESK</span>
+                        <button onclick="toggleMobileSidebar()" class="text-slate-400">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                    <div class="space-y-2">
+                        <button onclick="switchTab('dashboard'); toggleMobileSidebar()" class="w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg bg-sky-600 text-white">Dasbor Utama</button>
+                        <button onclick="switchTab('list'); toggleMobileSidebar()" class="w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg hover:bg-slate-800 hover:text-white">Daftar Tiket</button>
+                        <button onclick="switchTab('staff'); toggleMobileSidebar()" class="w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg hover:bg-slate-800 hover:text-white">Teknisi & Staf</button>
+                        <button onclick="switchTab('export-import'); toggleMobileSidebar()" class="w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg hover:bg-slate-800 hover:text-white">Laporan & Cadangan</button>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Kontainer Utama Isi Halaman -->
+            <div class="flex-1 overflow-y-auto p-6 space-y-6">
+
+                <!-- NOTIFIKASI TOAST BANNER -->
+                <div id="toast-banner" class="hidden transform translate-y-2 transition-all duration-300 ease-out bg-slate-900 text-white rounded-lg p-4 shadow-xl flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <span id="toast-icon" class="text-sky-400"></span>
+                        <span id="toast-message" class="text-sm font-medium"></span>
+                    </div>
+                    <button onclick="closeToast()" class="text-slate-400 hover:text-white">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+
+                <!-- 1. TAB: DASHBOARD -->
+                <div id="tab-dashboard" class="space-y-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900">Dasbor Kinerja IT Helpdesk</h2>
+                            <p class="text-slate-500 text-sm">Ringkasan kondisi dan penanganan tiket keluhan hari ini.</p>
+                        </div>
+                        <div class="text-sm text-slate-500 font-semibold bg-white px-4 py-2 rounded-lg border border-slate-200">
+                            Hari ini: <span id="current-date"></span>
+                        </div>
+                    </div>
+
+                    <!-- KARTU STATISTIK UTAMA -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Total Tiket -->
+                        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+                            <div class="p-3 bg-sky-100 text-sky-600 rounded-lg">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Tiket</p>
+                                <p class="text-2xl font-bold text-slate-900" id="stat-total">0</p>
+                            </div>
+                        </div>
+
+                        <!-- Tiket Baru -->
+                        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+                            <div class="p-3 bg-rose-100 text-rose-600 rounded-lg">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tiket Baru</p>
+                                <p class="text-2xl font-bold text-slate-900" id="stat-baru">0</p>
+                            </div>
+                        </div>
+
+                        <!-- Sedang Diproses -->
+                        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+                            <div class="p-3 bg-amber-100 text-amber-600 rounded-lg">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H18.5"></path></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Diproses</p>
+                                <p class="text-2xl font-bold text-slate-900" id="stat-proses">0</p>
+                            </div>
+                        </div>
+
+                        <!-- Selesai -->
+                        <div class="bg-white rounded-xl p-5 border border-slate-200 shadow-sm flex items-center space-x-4">
+                            <div class="p-3 bg-emerald-100 text-emerald-600 rounded-lg">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Selesai</p>
+                                <p class="text-2xl font-bold text-slate-900" id="stat-selesai">0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- GRAFIK SIMULASI DAN TIKET UTAMA -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Panel Distribusi Prioritas -->
+                        <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                            <h3 class="font-bold text-slate-900 mb-4 flex items-center">
+                                <span class="w-2.5 h-2.5 bg-sky-500 rounded-full mr-2"></span>
+                                Prioritas Tiket Aktif
+                            </h3>
+                            <div class="space-y-4 flex-1 flex flex-col justify-center">
+                                <!-- Tinggi -->
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-semibold">
+                                        <span class="text-rose-600">TINGGI</span>
+                                        <span id="priority-high-count">0 Tiket</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2">
+                                        <div id="priority-high-bar" class="bg-rose-500 h-2 rounded-full" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <!-- Sedang -->
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-semibold">
+                                        <span class="text-amber-600">SEDANG</span>
+                                        <span id="priority-medium-count">0 Tiket</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2">
+                                        <div id="priority-medium-bar" class="bg-amber-500 h-2 rounded-full" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                                <!-- Rendah -->
+                                <div class="space-y-1">
+                                    <div class="flex justify-between text-xs font-semibold">
+                                        <span class="text-emerald-600">RENDAH</span>
+                                        <span id="priority-low-count">0 Tiket</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded-full h-2">
+                                        <div id="priority-low-bar" class="bg-emerald-500 h-2 rounded-full" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Daftar Tiket Terbaru (Dashboard) -->
+                        <div class="lg:col-span-2 bg-white rounded-xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="font-bold text-slate-900 flex items-center">
+                                    <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full mr-2"></span>
+                                    Keluhan Terkini (Baru Masuk / Diproses)
+                                </h3>
+                                <button onclick="switchTab('list')" class="text-xs text-sky-600 hover:text-sky-800 font-semibold hover:underline">Semua Tiket →</button>
+                            </div>
+                            <div class="overflow-x-auto flex-1">
+                                <table class="min-w-full divide-y divide-slate-200">
+                                    <thead>
+                                        <tr class="text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                            <th class="py-2">ID</th>
+                                            <th class="py-2">Judul Keluhan</th>
+                                            <th class="py-2">Prioritas</th>
+                                            <th class="py-2">Status</th>
+                                            <th class="py-2 text-right">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashboard-recent-tickets-body" class="divide-y divide-slate-100 text-sm">
+                                        <!-- Diisi otomatis oleh Javascript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. TAB: DAFTAR TIKET -->
+                <div id="tab-list" class="hidden space-y-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900">Seluruh Daftar Tiket Masuk</h2>
+                            <p class="text-slate-500 text-sm">Lakukan penyaringan, pencarian, dan perbarui tiket di sini.</p>
+                        </div>
+                    </div>
+
+                    <!-- FILTER & PENCARIAN -->
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <!-- Pencarian Kata Kunci -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Cari Tiket</label>
+                            <input type="text" id="filter-search" oninput="applyFilters()" placeholder="Cari ID, Judul, Pelapor..." class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                        </div>
+                        <!-- Status -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Status</label>
+                            <select id="filter-status" onchange="applyFilters()" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                                <option value="ALL">Semua Status</option>
+                                <option value="Baru">Baru</option>
+                                <option value="Sedang Diproses">Sedang Diproses</option>
+                                <option value="Selesai">Selesai</option>
+                            </select>
+                        </div>
+                        <!-- Prioritas -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Prioritas</label>
+                            <select id="filter-priority" onchange="applyFilters()" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                                <option value="ALL">Semua Prioritas</option>
+                                <option value="Tinggi">Tinggi</option>
+                                <option value="Sedang">Sedang</option>
+                                <option value="Rendah">Rendah</option>
+                            </select>
+                        </div>
+                        <!-- Kategori -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Kategori</label>
+                            <select id="filter-category" onchange="applyFilters()" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none">
+                                <option value="ALL">Semua Kategori</option>
+                                <option value="Hardware">Hardware</option>
+                                <option value="Software">Software</option>
+                                <option value="Jaringan">Jaringan</option>
+                                <option value="Akses & Akun">Akses & Akun</option>
+                                <option value="Lainnya">Lainnya</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- TABEL TIKET INDUK -->
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-slate-200">
+                                <thead class="bg-slate-50">
+                                    <tr class="text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                        <th class="px-6 py-3">ID Tiket</th>
+                                        <th class="px-6 py-3">Judul Masalah</th>
+                                        <th class="px-6 py-3">Kategori</th>
+                                        <th class="px-6 py-3">Pelapor & Dep.</th>
+                                        <th class="px-6 py-3">Prioritas</th>
+                                        <th class="px-6 py-3">Status</th>
+                                        <th class="px-6 py-3">Teknisi</th>
+                                        <th class="px-6 py-3 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tickets-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Diisi secara dinamis melalui JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- State Kosong jika tidak ada tiket -->
+                        <div id="empty-state-list" class="hidden p-12 text-center">
+                            <svg class="mx-auto h-12 w-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0V9a2 2 0 00-2-2H6a2 2 0 00-2 2v4.5m12+3.5h.01M5.071 19.071a9 9 0 1112.728 0"></path>
+                            </svg>
+                            <h3 class="mt-2 text-sm font-medium text-slate-900">Tidak ada tiket ditemukan</h3>
+                            <p class="mt-1 text-sm text-slate-500">Coba ubah filter pencarian Anda atau buat tiket baru.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. TAB: TEKNISI & STAF -->
+                <div id="tab-staff" class="hidden space-y-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h2 class="text-2xl font-bold text-slate-900">Manajemen Teknisi IT</h2>
+                            <p class="text-slate-500 text-sm">Kelola staf teknisi yang bertugas menyelesaikan masalah.</p>
+                        </div>
+                        <button onclick="openAddStaffModal()" class="bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors">
+                            + Tambah Teknisi
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="staff-grid">
+                        <!-- Diisi secara dinamis melalui JavaScript -->
+                    </div>
+                </div>
+
+                <!-- 4. TAB: EKSPOR / IMPOR & LAPORAN EXCEL -->
+                <div id="tab-export-import" class="hidden space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-900">Laporan & Cadangan Data</h2>
+                        <p class="text-slate-500 text-sm">Unduh laporan bulanan berformat Excel atau cadangkan seluruh data aplikasi Anda.</p>
+                    </div>
+
+                    <!-- SECTION UNDUH EXCEL BULANAN -->
+                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                        <div class="flex items-center space-x-3">
+                            <div class="p-3 bg-emerald-100 text-emerald-600 rounded-lg">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold text-slate-900">Ekspor Laporan Bulanan (Excel)</h3>
+                                <p class="text-slate-500 text-xs">Unduh rekapitulasi penanganan keluhan IT dalam format Microsoft Excel (.xlsx).</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+                            <!-- Dropdown Bulan -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Pilih Bulan</label>
+                                <select id="excel-month" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                                    <option value="01">Januari</option>
+                                    <option value="02">Februari</option>
+                                    <option value="03">Maret</option>
+                                    <option value="04">April</option>
+                                    <option value="05">Mei</option>
+                                    <option value="06">Juni</option>
+                                    <option value="07" selected>Juli</option>
+                                    <option value="08">Agustus</option>
+                                    <option value="09">September</option>
+                                    <option value="10">Oktober</option>
+                                    <option value="11">November</option>
+                                    <option value="12">Desember</option>
+                                </select>
+                            </div>
+                            <!-- Dropdown Tahun -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Pilih Tahun</label>
+                                <select id="excel-year" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                                    <option value="2024">2024</option>
+                                    <option value="2025">2025</option>
+                                    <option value="2026" selected>2026</option>
+                                    <option value="2027">2027</option>
+                                    <option value="2028">2028</option>
+                                    <option value="2029">2029</option>
+                                    <option value="2030">2030</option>
+                                </select>
+                            </div>
+                            <!-- Tombol Download -->
+                            <div class="flex items-end">
+                                <button onclick="exportToExcel()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center justify-center">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                    </svg>
+                                    Unduh Excel (.xlsx)
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- PANEL JSON SYSTEM BACKUP -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- EKSPOR -->
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                            <div class="p-3 bg-sky-50 text-sky-600 rounded-lg inline-block">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900">Ekspor Database (Berkas JSON)</h3>
+                            <p class="text-slate-600 text-sm">Unduh seluruh rekaman data tiket saat ini dan data teknisi dalam bentuk file `.json` untuk dipindahkan ke perangkat lain.</p>
+                            <button onclick="exportData()" class="w-full md:w-auto bg-sky-600 hover:bg-sky-700 text-white px-6 py-2.5 rounded-lg text-sm font-semibold transition-colors flex items-center justify-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                Unduh Database JSON
+                            </button>
+                        </div>
+
+                        <!-- IMPOR -->
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
+                            <div class="p-3 bg-slate-50 text-slate-600 rounded-lg inline-block">
+                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0l-4 4m4-4v12"></path></svg>
+                            </div>
+                            <h3 class="text-lg font-bold text-slate-900">Impor Database (Unggah Berkas JSON)</h3>
+                            <p class="text-slate-600 text-sm">Pulihkan data tiket Anda yang telah disimpan sebelumnya. Tindakan ini akan menimpa data yang sedang aktif saat ini.</p>
+                            
+                            <div class="flex items-center justify-center w-full">
+                                <label class="flex flex-col items-center justify-center w-full h-32 border-2 border-slate-300 border-dashed rounded-lg cursor-pointer bg-slate-50 hover:bg-slate-100 transition-colors">
+                                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                                        <svg class="w-8 h-8 mb-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
+                                        <p class="text-xs text-slate-500 font-semibold"><span class="text-sky-600">Klik untuk memilih berkas</span> atau seret kemari</p>
+                                    </div>
+                                    <input type="file" id="import-file-input" onchange="importData(event)" class="hidden" accept=".json" />
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL 1: BUAT TIKET BARU -->
+    <div id="modal-create-ticket" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <div class="fixed inset-0 bg-slate-900 bg-opacity-50" onclick="closeCreateModal()"></div>
+        <div class="relative bg-white w-full max-w-lg mx-4 rounded-xl shadow-2xl overflow-hidden transform transition-all">
+            <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-slate-900">Buat Formulir Tiket IT</h3>
+                <button onclick="closeCreateModal()" class="text-slate-400 hover:text-slate-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="create-ticket-form" onsubmit="handleCreateTicket(event)" class="p-6 space-y-4">
+                <!-- Judul -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Judul Permasalahan <span class="text-rose-500">*</span></label>
+                    <input type="text" id="ticket-title" required placeholder="Contoh: Printer Rusak / VPN Tidak Konek" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                
+                <!-- Baris Dua Kolom -->
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Kategori -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Kategori</label>
+                        <select id="ticket-category" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                            <option value="Hardware">Hardware</option>
+                            <option value="Software">Software</option>
+                            <option value="Jaringan">Jaringan</option>
+                            <option value="Akses & Akun">Akses & Akun</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <!-- Prioritas -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Prioritas <span class="text-rose-500">*</span></label>
+                        <select id="ticket-priority" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                            <option value="Tinggi">Tinggi (Macet Total)</option>
+                            <option value="Sedang" selected>Sedang (Terganggu)</option>
+                            <option value="Rendah">Rendah (Pertanyaan/Saran)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Baris Pelapor & Teknisi -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Nama Pelapor -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Pelapor <span class="text-rose-500">*</span></label>
+                        <input type="text" id="ticket-requester" required placeholder="Nama lengkap" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <!-- Departemen -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Departemen <span class="text-rose-500">*</span></label>
+                        <input type="text" id="ticket-department" required placeholder="HR, Finance, dll" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <!-- Teknisi yang Ditunjuk -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Pilih Teknisi</label>
+                        <select id="ticket-assignee" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                            <!-- Diisi otomatis dari data teknisi -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Deskripsi Keluhan -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Detail Masalah <span class="text-rose-500">*</span></label>
+                    <textarea id="ticket-description" required rows="4" placeholder="Jelaskan kronologi masalah..." class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+                </div>
+
+                <!-- Button Submit -->
+                <div class="pt-4 border-t border-slate-100 flex justify-end space-x-3">
+                    <button type="button" onclick="closeCreateModal()" class="px-4 py-2 border border-slate-200 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-50">Batalkan</button>
+                    <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-sm font-semibold shadow">Kirim Tiket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: DETAIL TIKET & UPDATE KINERJA -->
+    <div id="modal-detail-ticket" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <div class="fixed inset-0 bg-slate-900 bg-opacity-50" onclick="closeDetailModal()"></div>
+        <div class="relative bg-white w-full max-w-2xl mx-4 rounded-xl shadow-2xl overflow-hidden transform transition-all flex flex-col max-h-[90vh]">
+            <!-- Header Modal -->
+            <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center flex-shrink-0">
+                <div>
+                    <span id="detail-ticket-id" class="text-xs font-mono font-bold text-slate-500 bg-slate-200 px-2 py-1 rounded">IT-TKT-XXXX</span>
+                    <h3 class="text-lg font-bold text-slate-900 mt-1" id="detail-ticket-title">Judul Tiket</h3>
+                </div>
+                <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- Konten Tengah Detail -->
+            <div class="p-6 overflow-y-auto space-y-6 flex-1">
+                <!-- Info Status, Prioritas, Kategori -->
+                <div class="grid grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div>
+                        <span class="block text-xxs font-bold text-slate-400 uppercase">Kategori</span>
+                        <span class="text-sm font-semibold text-slate-800" id="detail-category">-</span>
+                    </div>
+                    <div>
+                        <span class="block text-xxs font-bold text-slate-400 uppercase">Prioritas</span>
+                        <span class="inline-block mt-0.5" id="detail-priority">-</span>
+                    </div>
+                    <div>
+                        <span class="block text-xxs font-bold text-slate-400 uppercase">Status</span>
+                        <span class="inline-block mt-0.5" id="detail-status">-</span>
+                    </div>
+                </div>
+
+                <!-- Info Pelapor -->
+                <div class="space-y-1">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase">Identitas Pelapor</h4>
+                    <p class="text-sm text-slate-800"><strong id="detail-requester">-</strong> (<span id="detail-department" class="text-slate-500">-</span>)</p>
+                    <p class="text-xs text-slate-400" id="detail-created-date">Dibuat pada: -</p>
+                </div>
+
+                <!-- Deskripsi Permasalahan -->
+                <div class="space-y-1">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase">Deskripsi Masalah</h4>
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 text-sm whitespace-pre-wrap text-slate-700" id="detail-description">
+                        Detail keluhan...
+                    </div>
+                </div>
+
+                <!-- UPDATE PANEL (Ubah Status, Teknisi, dll) -->
+                <div class="border-t border-slate-100 pt-4 space-y-4">
+                    <h4 class="text-sm font-bold text-slate-900">Perbarui Tindakan IT Helpdesk</h4>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Ubah Status -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Ubah Status</label>
+                            <select id="update-status" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                                <option value="Baru">Baru</option>
+                                <option value="Sedang Diproses">Sedang Diproses</option>
+                                <option value="Selesai">Selesai</option>
+                            </select>
+                        </div>
+                        <!-- Pilih Teknisi Penanggung Jawab -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tetapkan Teknisi IT</label>
+                            <select id="update-assignee" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                                <!-- Diisi otomatis dari data teknisi -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Catatan Resolusi -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Catatan Teknisi / Solusi Resolusi</label>
+                        <textarea id="update-resolution" rows="3" placeholder="Masukkan solusi penanganan..." class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Modal Action -->
+            <div class="px-6 py-4 border-t border-slate-200 bg-slate-50 flex justify-between items-center flex-shrink-0">
+                <!-- UI Konfirmasi Ganda Hapus Tiket (Tanpa alert/confirm browser) -->
+                <div id="delete-ticket-ui-group" class="flex items-center space-x-2">
+                    <button type="button" id="btn-delete-ticket-trigger" onclick="triggerDeleteTicketSequence()" class="px-4 py-2 border border-rose-200 hover:bg-rose-50 text-rose-600 rounded-lg text-sm font-semibold flex items-center transition-all">
+                        <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        Hapus Tiket
+                    </button>
+                    <button type="button" id="btn-delete-ticket-confirm" onclick="deleteActiveTicket()" class="hidden px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-all shadow">
+                        Yakin Hapus?
+                    </button>
+                </div>
+                
+                <div class="flex space-x-2">
+                    <button type="button" onclick="closeDetailModal()" class="px-4 py-2 border border-slate-200 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-50">Batalkan</button>
+                    <button type="button" onclick="saveTicketUpdates()" class="px-5 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-sm font-semibold shadow">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: TAMBAH TEKNISI -->
+    <div id="modal-add-staff" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <div class="fixed inset-0 bg-slate-900 bg-opacity-50" onclick="closeAddStaffModal()"></div>
+        <div class="relative bg-white w-full max-w-md mx-4 rounded-xl shadow-2xl overflow-hidden transform transition-all">
+            <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-slate-900">Tambah Teknisi IT Baru</h3>
+                <button onclick="closeAddStaffModal()" class="text-slate-400 hover:text-slate-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="add-staff-form" onsubmit="handleAddStaff(event)" class="p-6 space-y-4">
+                <div id="add-staff-error" class="hidden text-xs text-rose-600 font-medium bg-rose-50 p-3 rounded-lg border border-rose-150"></div>
+                
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Teknisi <span class="text-rose-500">*</span></label>
+                    <input type="text" id="staff-name" required placeholder="Contoh: Budi Santoso" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Spesialisasi Keahlian <span class="text-rose-500">*</span></label>
+                    <input type="text" id="staff-specialty" required placeholder="Contoh: Hardware Specialist" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <div class="pt-4 border-t border-slate-100 flex justify-end space-x-3">
+                    <button type="button" onclick="closeAddStaffModal()" class="px-4 py-2 border border-slate-200 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-50">Batalkan</button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-semibold shadow">Tambah Teknisi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: EDIT TEKNISI & STAF -->
+    <div id="modal-edit-staff" class="fixed inset-0 z-50 flex items-center justify-center hidden">
+        <div class="fixed inset-0 bg-slate-900 bg-opacity-50" onclick="closeEditStaffModal()"></div>
+        <div class="relative bg-white w-full max-w-md mx-4 rounded-xl shadow-2xl overflow-hidden transform transition-all">
+            <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+                <h3 class="text-lg font-bold text-slate-900">Ubah Data Teknisi IT</h3>
+                <button onclick="closeEditStaffModal()" class="text-slate-400 hover:text-slate-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="edit-staff-form" onsubmit="handleEditStaff(event)" class="p-6 space-y-4">
+                <input type="hidden" id="edit-staff-id">
+                <div id="edit-staff-error" class="hidden text-xs text-rose-600 font-medium bg-rose-50 p-3 rounded-lg border border-rose-150"></div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Teknisi <span class="text-rose-500">*</span></label>
+                    <input type="text" id="edit-staff-name" required placeholder="Contoh: Budi Santoso" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Spesialisasi Keahlian <span class="text-rose-500">*</span></label>
+                    <input type="text" id="edit-staff-specialty" required placeholder="Contoh: Network Specialist" class="w-full text-sm px-3 py-2 border border-slate-200 rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+                <div class="pt-6 border-t border-slate-100 flex justify-between items-center">
+                    <!-- Tombol Konfirmasi Ganda Hapus Pegawai -->
+                    <div class="flex items-center space-x-1.5" id="delete-staff-container">
+                        <button type="button" id="btn-delete-staff-trigger" onclick="triggerDeleteStaffSequence()" class="px-3 py-2 border border-rose-200 hover:bg-rose-50 text-rose-600 rounded-lg text-sm font-semibold flex items-center transition-all" title="Hapus Teknisi">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>
+                        <button type="button" id="btn-delete-staff-confirm" onclick="deleteStaff()" class="hidden px-3 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg transition-all">
+                            Yakin Hapus?
+                        </button>
+                    </div>
+                    
+                    <div class="flex space-x-2">
+                        <button type="button" onclick="closeEditStaffModal()" class="px-4 py-2 border border-slate-200 rounded-lg text-sm font-semibold text-slate-600 hover:bg-slate-50">Batalkan</button>
+                        <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white rounded-lg text-sm font-semibold shadow">Simpan</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // DATA AWAL MOCKUP UNTUK SIMULASI OFFLINE PERTAMA KALI
+        const defaultTickets = [
+            {
+                id: "TKT-20260701-01",
+                title: "Printer Lantai 2 Macet Total",
+                category: "Hardware",
+                priority: "Tinggi",
+                requester: "Siti Rahma",
+                department: "Keuangan",
+                description: "Printer laserjet utama di lantai 2 mengeluarkan bunyi berisik dan terjadi paper jam setiap kali mencoba mencetak laporan bulanan. Mohon bantuan segera.",
+                status: "Sedang Diproses",
+                assignedTo: "Andi Wijaya",
+                resolution: "Sudah diinspeksi. Ada roller karet yang tergeser. Saat ini sedang dipesan suku cadang penggantinya.",
+                createdAt: "2026-07-01 09:30"
+            },
+            {
+                id: "TKT-20260702-02",
+                title: "Gagal Terhubung ke Koneksi VPN Kantor",
+                category: "Jaringan",
+                priority: "Tinggi",
+                requester: "Rian Hidayat",
+                department: "Sales",
+                description: "Saat WFH tidak bisa login ke VPN. Muncul pesan error 'TLS handshake failed'. Token autentikasi sudah dimasukkan dengan benar.",
+                status: "Baru",
+                assignedTo: "Belum Ditugaskan",
+                resolution: "",
+                createdAt: "2026-07-02 14:15"
+            },
+            {
+                id: "TKT-20260703-03",
+                title: "Request Instalasi Adobe Photoshop",
+                category: "Software",
+                priority: "Rendah",
+                requester: "Eka Putri",
+                department: "Pemasaran",
+                description: "Membutuhkan lisensi dan instalasi Adobe Photoshop versi terbaru untuk mendesain materi promosi campaign kuartal ketiga.",
+                status: "Selesai",
+                assignedTo: "Dewi Lestari",
+                resolution: "Instalasi sukses dilakukan via remote access, lisensi tahunan Creative Cloud telah diaktifkan.",
+                createdAt: "2026-07-03 10:00"
+            },
+            {
+                id: "TKT-20260704-04",
+                title: "Akun Email Outlook Terkunci",
+                category: "Akses & Akun",
+                priority: "Sedang",
+                requester: "Bambang Pamungkas",
+                department: "HRD",
+                description: "Akun terkunci setelah salah memasukkan kata sandi 3 kali berturut-turut pagi ini. Mohon bantuan reset kata sandi sementara.",
+                status: "Sedang Diproses",
+                assignedTo: "Dewi Lestari",
+                resolution: "Sedang diproses verifikasi data pelapor untuk pembukaan kunci akun.",
+                createdAt: "2026-07-04 08:05"
+            }
+        ];
+
+        const defaultStaff = [
+            { id: "STF-01", name: "Andi Wijaya", specialty: "Hardware & Printer Specialist" },
+            { id: "STF-02", name: "Dewi Lestari", specialty: "Software & Account Administration" },
+            { id: "STF-03", name: "Fajar Pratama", specialty: "Network & Security Engineering" }
+        ];
+
+        // STATE UTAMA APLIKASI
+        let appState = {
+            tickets: [],
+            staff: [],
+            activeTicketId: null
+        };
+
+        // KETIKA HALAMAN DI-LOAD
+        window.onload = function() {
+            // Tampilkan Tanggal Hari Ini
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').innerText = new Date().toLocaleDateString('id-ID', options);
+
+            // Muat data dari localStorage jika ada, jika tidak pakai data default
+            const localTickets = localStorage.getItem('it_tickets');
+            const localStaff = localStorage.getItem('it_staff');
+
+            if (localTickets && localStaff) {
+                appState.tickets = JSON.parse(localTickets);
+                appState.staff = JSON.parse(localStaff);
+            } else {
+                appState.tickets = [...defaultTickets];
+                appState.staff = [...defaultStaff];
+                saveToLocalStorage();
+            }
+
+            // Inisialisasi Tampilan
+            renderDashboard();
+            renderTicketsList();
+            renderStaff();
+            populateAssigneeSelect();
+        }
+
+        // FUNGSI PERSISTENSI KE LOCALSTORAGE
+        function saveToLocalStorage() {
+            localStorage.setItem('it_tickets', JSON.stringify(appState.tickets));
+            localStorage.setItem('it_staff', JSON.stringify(appState.staff));
+        }
+
+        // SWITCH TAB (DASHBOARD, TIKET, STAFF, DLL)
+        function switchTab(tabName) {
+            document.getElementById('tab-dashboard').classList.add('hidden');
+            document.getElementById('tab-list').classList.add('hidden');
+            document.getElementById('tab-staff').classList.add('hidden');
+            document.getElementById('tab-export-import').classList.add('hidden');
+
+            const navs = ['nav-dashboard', 'nav-list', 'nav-staff', 'nav-export-import'];
+            navs.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.className = "w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors hover:bg-slate-800 hover:text-white text-slate-300";
+                }
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+            
+            const activeNav = document.getElementById(`nav-${tabName}`);
+            if (activeNav) {
+                activeNav.className = "w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors bg-sky-600 text-white";
+            }
+
+            if (tabName === 'dashboard') {
+                renderDashboard();
+            } else if (tabName === 'list') {
+                renderTicketsList();
+            } else if (tabName === 'staff') {
+                renderStaff();
+            }
+        }
+
+        // TOGGLE MENU MOBILE SIDEBAR
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('mobile-sidebar');
+            sidebar.classList.toggle('hidden');
+        }
+
+        // --- DASHBOARD LOGIC ---
+        function renderDashboard() {
+            const tickets = appState.tickets;
+            
+            // Hitung Statistik
+            const total = tickets.length;
+            const baru = tickets.filter(t => t.status === 'Baru').length;
+            const proses = tickets.filter(t => t.status === 'Sedang Diproses').length;
+            const selesai = tickets.filter(t => t.status === 'Selesai').length;
+
+            document.getElementById('stat-total').innerText = total;
+            document.getElementById('stat-baru').innerText = baru;
+            document.getElementById('stat-proses').innerText = proses;
+            document.getElementById('stat-selesai').innerText = selesai;
+
+            // Hitung Prioritas Tiket Aktif
+            const activeTickets = tickets.filter(t => t.status !== 'Selesai');
+            const totalActive = activeTickets.length || 1;
+
+            const highCount = activeTickets.filter(t => t.priority === 'Tinggi').length;
+            const mediumCount = activeTickets.filter(t => t.priority === 'Sedang').length;
+            const lowCount = activeTickets.filter(t => t.priority === 'Rendah').length;
+
+            document.getElementById('priority-high-count').innerText = `${highCount} Tiket`;
+            document.getElementById('priority-medium-count').innerText = `${mediumCount} Tiket`;
+            document.getElementById('priority-low-count').innerText = `${lowCount} Tiket`;
+
+            document.getElementById('priority-high-bar').style.width = `${(highCount / totalActive) * 100}%`;
+            document.getElementById('priority-medium-bar').style.width = `${(mediumCount / totalActive) * 100}%`;
+            document.getElementById('priority-low-bar').style.width = `${(lowCount / totalActive) * 100}%`;
+
+            const recentTickets = tickets
+                .filter(t => t.status !== 'Selesai')
+                .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+                .slice(0, 4);
+
+            const recentBody = document.getElementById('dashboard-recent-tickets-body');
+            recentBody.innerHTML = '';
+
+            if (recentTickets.length === 0) {
+                recentBody.innerHTML = `
+                    <tr>
+                        <td colspan="5" class="py-4 text-center text-xs text-slate-400">Tidak ada tiket aktif saat ini. Semua terselesaikan! 🎉</td>
+                    </tr>
+                `;
+                return;
+            }
+
+            recentTickets.forEach(ticket => {
+                const priorityBadge = getPriorityBadge(ticket.priority);
+                const statusBadge = getStatusBadge(ticket.status);
+
+                recentBody.innerHTML += `
+                    <tr>
+                        <td class="py-3 font-mono text-xs font-semibold text-slate-500">${ticket.id}</td>
+                        <td class="py-3 font-medium text-slate-900">${ticket.title}</td>
+                        <td class="py-3">${priorityBadge}</td>
+                        <td class="py-3">${statusBadge}</td>
+                        <td class="py-3 text-right">
+                            <button onclick="openDetailModal('${ticket.id}')" class="text-xs bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-600 font-semibold px-2.5 py-1.5 rounded transition-colors">Detail & Kelola</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        // --- FILTER & TIKET LIST LOGIC ---
+        function renderTicketsList(filteredTickets = null) {
+            const listToRender = filteredTickets || appState.tickets;
+            const tableBody = document.getElementById('tickets-table-body');
+            const emptyState = document.getElementById('empty-state-list');
+            
+            tableBody.innerHTML = '';
+
+            if (listToRender.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            const sortedTickets = [...listToRender].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+            sortedTickets.forEach(ticket => {
+                const priorityBadge = getPriorityBadge(ticket.priority);
+                const statusBadge = getStatusBadge(ticket.status);
+                
+                tableBody.innerHTML += `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="px-6 py-4 font-mono text-xs font-bold text-slate-500">${ticket.id}</td>
+                        <td class="px-6 py-4">
+                            <div class="font-medium text-slate-900">${ticket.title}</div>
+                            <div class="text-xs text-slate-400 max-w-xs truncate">${ticket.description}</div>
+                        </td>
+                        <td class="px-6 py-4 text-xs font-semibold text-slate-600">${ticket.category}</td>
+                        <td class="px-6 py-4">
+                            <div class="font-medium text-slate-800">${ticket.requester}</div>
+                            <div class="text-xs text-slate-400">${ticket.department}</div>
+                        </td>
+                        <td class="px-6 py-4">${priorityBadge}</td>
+                        <td class="px-6 py-4">${statusBadge}</td>
+                        <td class="px-6 py-4 text-xs font-medium text-slate-600">${ticket.assignedTo}</td>
+                        <td class="px-6 py-4 text-right">
+                            <button onclick="openDetailModal('${ticket.id}')" class="text-xs font-bold bg-sky-50 hover:bg-sky-100 text-sky-600 px-3 py-1.5 rounded-lg transition-colors">Detail</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function applyFilters() {
+            const searchValue = document.getElementById('filter-search').value.toLowerCase();
+            const statusValue = document.getElementById('filter-status').value;
+            const priorityValue = document.getElementById('filter-priority').value;
+            const categoryValue = document.getElementById('filter-category').value;
+
+            const filtered = appState.tickets.filter(ticket => {
+                const matchesSearch = 
+                    ticket.id.toLowerCase().includes(searchValue) ||
+                    ticket.title.toLowerCase().includes(searchValue) ||
+                    ticket.requester.toLowerCase().includes(searchValue) ||
+                    ticket.description.toLowerCase().includes(searchValue);
+                
+                const matchesStatus = statusValue === 'ALL' || ticket.status === statusValue;
+                const matchesPriority = priorityValue === 'ALL' || ticket.priority === priorityValue;
+                const matchesCategory = categoryValue === 'ALL' || ticket.category === categoryValue;
+
+                return matchesSearch && matchesStatus && matchesPriority && matchesCategory;
+            });
+
+            renderTicketsList(filtered);
+        }
+
+        function getPriorityBadge(priority) {
+            if (priority === 'Tinggi') {
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-rose-100 text-rose-800">Tinggi</span>`;
+            } else if (priority === 'Sedang') {
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-100 text-amber-800">Sedang</span>`;
+            } else {
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100 text-emerald-800">Rendah</span>`;
+            }
+        }
+
+        function getStatusBadge(status) {
+            if (status === 'Baru') {
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">Baru</span>`;
+            } else if (status === 'Sedang Diproses') {
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">Diproses</span>`;
+            } else {
+                return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">Selesai</span>`;
+            }
+        }
+
+        // --- TAMBAH & KELOLA TIKET ---
+        function openCreateModal() {
+            document.getElementById('modal-create-ticket').classList.remove('hidden');
+        }
+
+        function closeCreateModal() {
+            document.getElementById('modal-create-ticket').classList.add('hidden');
+            document.getElementById('create-ticket-form').reset();
+        }
+
+        function handleCreateTicket(event) {
+            event.preventDefault();
+
+            const dateStr = new Date().toISOString().slice(0,10).replace(/-/g,"");
+            const randomId = Math.floor(100 + Math.random() * 900);
+            const newId = `TKT-${dateStr}-${randomId}`;
+
+            const now = new Date();
+            const formattedDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const selectedAssignee = document.getElementById('ticket-assignee').value;
+            
+            // Mengubah logika sebelumnya agar status awal tiket baru selalu bernilai "Baru"
+            const initialStatus = "Baru";
+
+            const newTicket = {
+                id: newId,
+                title: document.getElementById('ticket-title').value,
+                category: document.getElementById('ticket-category').value,
+                priority: document.getElementById('ticket-priority').value,
+                requester: document.getElementById('ticket-requester').value,
+                department: document.getElementById('ticket-department').value,
+                description: document.getElementById('ticket-description').value,
+                status: initialStatus,
+                assignedTo: selectedAssignee,
+                resolution: "",
+                createdAt: formattedDate
+            };
+
+            appState.tickets.unshift(newTicket);
+            saveToLocalStorage();
+            
+            closeCreateModal();
+            renderDashboard();
+            renderTicketsList();
+            
+            showToast("Tiket baru berhasil dibuat dengan ID: " + newId, "success");
+        }
+
+        // --- DETAIL TIKET & UPDATE RESOLUSI ---
+        function openDetailModal(ticketId) {
+            const ticket = appState.tickets.find(t => t.id === ticketId);
+            if (!ticket) return;
+
+            appState.activeTicketId = ticketId;
+
+            // Reset tombol hapus tiket ke posisi normal
+            resetDeleteTicketSequence();
+
+            document.getElementById('detail-ticket-id').innerText = ticket.id;
+            document.getElementById('detail-ticket-title').innerText = ticket.title;
+            document.getElementById('detail-category').innerText = ticket.category;
+            document.getElementById('detail-requester').innerText = ticket.requester;
+            document.getElementById('detail-department').innerText = ticket.department;
+            document.getElementById('detail-created-date').innerText = `Dibuat pada: ${ticket.createdAt}`;
+            document.getElementById('detail-description').innerText = ticket.description;
+            
+            document.getElementById('detail-priority').innerHTML = getPriorityBadge(ticket.priority);
+            document.getElementById('detail-status').innerHTML = getStatusBadge(ticket.status);
+
+            document.getElementById('update-status').value = ticket.status;
+            document.getElementById('update-assignee').value = ticket.assignedTo;
+            document.getElementById('update-resolution').value = ticket.resolution || '';
+
+            document.getElementById('modal-detail-ticket').classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('modal-detail-ticket').classList.add('hidden');
+            appState.activeTicketId = null;
+        }
+
+        function saveTicketUpdates() {
+            const ticketId = appState.activeTicketId;
+            const ticket = appState.tickets.find(t => t.id === ticketId);
+
+            if (ticket) {
+                ticket.status = document.getElementById('update-status').value;
+                ticket.assignedTo = document.getElementById('update-assignee').value;
+                ticket.resolution = document.getElementById('update-resolution').value;
+
+                saveToLocalStorage();
+                closeDetailModal();
+                
+                renderDashboard();
+                renderTicketsList();
+                applyFilters();
+
+                showToast(`Tiket ${ticketId} berhasil diperbarui!`, "info");
+            }
+        }
+
+        // Konfirmasi Ganda Hapus Tiket (Ganti confirm standard)
+        function triggerDeleteTicketSequence() {
+            document.getElementById('btn-delete-ticket-trigger').classList.add('hidden');
+            document.getElementById('btn-delete-ticket-confirm').classList.remove('hidden');
+        }
+
+        function resetDeleteTicketSequence() {
+            document.getElementById('btn-delete-ticket-trigger').classList.remove('hidden');
+            document.getElementById('btn-delete-ticket-confirm').classList.add('hidden');
+        }
+
+        function deleteActiveTicket() {
+            const ticketId = appState.activeTicketId;
+            if (!ticketId) return;
+
+            appState.tickets = appState.tickets.filter(t => t.id !== ticketId);
+            saveToLocalStorage();
+            closeDetailModal();
+            
+            renderDashboard();
+            renderTicketsList();
+            applyFilters();
+
+            showToast(`Tiket ${ticketId} telah dihapus secara permanen.`, "warning");
+        }
+
+        // --- TEKNISI & STAF LOGIC ---
+        function renderStaff() {
+            const grid = document.getElementById('staff-grid');
+            grid.innerHTML = '';
+
+            appState.staff.forEach(person => {
+                const totalAssigned = appState.tickets.filter(t => t.assignedTo === person.name).length;
+                const completed = appState.tickets.filter(t => t.assignedTo === person.name && t.status === 'Selesai').length;
+
+                grid.innerHTML += `
+                    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between relative group">
+                        <button onclick="openEditStaffModal('${person.id}')" class="absolute top-4 right-4 text-slate-400 hover:text-sky-600 hover:bg-sky-50 p-2 rounded-lg transition-all" title="Edit Teknisi">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                            </svg>
+                        </button>
+
+                        <div>
+                            <div class="w-12 h-12 bg-sky-100 text-sky-600 rounded-full flex items-center justify-center font-bold text-lg mb-3">
+                                ${person.name.split(' ').map(n => n[0]).join('')}
+                            </div>
+                            <h4 class="font-bold text-slate-900 text-base pr-8">${person.name}</h4>
+                            <p class="text-xs text-slate-500 font-medium mt-1">${person.specialty}</p>
+                        </div>
+                        <div class="mt-6 pt-4 border-t border-slate-100 flex justify-between items-center text-xs">
+                            <span class="text-slate-500">Kinerja Tiket:</span>
+                            <span class="font-semibold text-slate-800">${completed} dari ${totalAssigned} Selesai</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function openAddStaffModal() {
+            document.getElementById('add-staff-error').classList.add('hidden');
+            document.getElementById('modal-add-staff').classList.remove('hidden');
+        }
+
+        function closeAddStaffModal() {
+            document.getElementById('modal-add-staff').classList.add('hidden');
+            document.getElementById('add-staff-form').reset();
+        }
+
+        function handleAddStaff(event) {
+            event.preventDefault();
+
+            const staffName = document.getElementById('staff-name').value.trim();
+            const staffSpecialty = document.getElementById('staff-specialty').value.trim();
+            const errorArea = document.getElementById('add-staff-error');
+
+            if (appState.staff.some(s => s.name.toLowerCase() === staffName.toLowerCase())) {
+                errorArea.innerText = "Nama teknisi ini sudah terdaftar! Gunakan nama lain atau tambahkan inisial.";
+                errorArea.classList.remove('hidden');
+                return;
+            }
+
+            const newStaff = {
+                id: `STF-${String(appState.staff.length + 1).padStart(2, '0')}`,
+                name: staffName,
+                specialty: staffSpecialty
+            };
+
+            appState.staff.push(newStaff);
+            saveToLocalStorage();
+            
+            closeAddStaffModal();
+            renderStaff();
+            populateAssigneeSelect();
+
+            showToast(`Teknisi ${staffName} berhasil didaftarkan.`, "success");
+        }
+
+        function openEditStaffModal(staffId) {
+            const person = appState.staff.find(s => s.id === staffId);
+            if (!person) return;
+
+            document.getElementById('edit-staff-id').value = person.id;
+            document.getElementById('edit-staff-name').value = person.name;
+            document.getElementById('edit-staff-specialty').value = person.specialty;
+            
+            document.getElementById('edit-staff-error').classList.add('hidden');
+            resetDeleteStaffSequence();
+
+            document.getElementById('modal-edit-staff').classList.remove('hidden');
+        }
+
+        function closeEditStaffModal() {
+            document.getElementById('modal-edit-staff').classList.add('hidden');
+            document.getElementById('edit-staff-form').reset();
+            resetDeleteStaffSequence();
+        }
+
+        function handleEditStaff(event) {
+            event.preventDefault();
+
+            const staffId = document.getElementById('edit-staff-id').value;
+            const newName = document.getElementById('edit-staff-name').value.trim();
+            const newSpecialty = document.getElementById('edit-staff-specialty').value.trim();
+            const errorArea = document.getElementById('edit-staff-error');
+
+            const person = appState.staff.find(s => s.id === staffId);
+            if (person) {
+                const oldName = person.name;
+
+                if (oldName.toLowerCase() !== newName.toLowerCase() && 
+                    appState.staff.some(s => s.id !== staffId && s.name.toLowerCase() === newName.toLowerCase())) {
+                    errorArea.innerText = "Nama teknisi ini sudah digunakan oleh teknisi lain!";
+                    errorArea.classList.remove('hidden');
+                    return;
+                }
+
+                person.name = newName;
+                person.specialty = newSpecialty;
+
+                if (oldName !== newName) {
+                    appState.tickets.forEach(ticket => {
+                        if (ticket.assignedTo === oldName) {
+                            ticket.assignedTo = newName;
+                        }
+                    });
+                }
+
+                saveToLocalStorage();
+                closeEditStaffModal();
+
+                renderStaff();
+                renderDashboard();
+                renderTicketsList();
+                populateAssigneeSelect();
+
+                showToast(`Data teknisi "${newName}" sukses diperbarui!`, "success");
+            }
+        }
+
+        function triggerDeleteStaffSequence() {
+            document.getElementById('btn-delete-staff-trigger').classList.add('hidden');
+            document.getElementById('btn-delete-staff-confirm').classList.remove('hidden');
+        }
+
+        function resetDeleteStaffSequence() {
+            document.getElementById('btn-delete-staff-trigger').classList.remove('hidden');
+            document.getElementById('btn-delete-staff-confirm').classList.add('hidden');
+        }
+
+        function deleteStaff() {
+            const staffId = document.getElementById('edit-staff-id').value;
+            const person = appState.staff.find(s => s.id === staffId);
+            if (!person) return;
+
+            appState.tickets.forEach(ticket => {
+                if (ticket.assignedTo === person.name) {
+                    ticket.assignedTo = "Belum Ditugaskan";
+                }
+            });
+
+            appState.staff = appState.staff.filter(s => s.id !== staffId);
+
+            saveToLocalStorage();
+            closeEditStaffModal();
+
+            renderStaff();
+            renderDashboard();
+            renderTicketsList();
+            populateAssigneeSelect();
+
+            showToast(`Teknisi "${person.name}" telah dihapus & tiket dialihkan.`, "warning");
+        }
+
+        // ISI OPSI TEKNISI PADA FORM UPDATE & PEMBUATAN TIKET
+        function populateAssigneeSelect() {
+            const updateSelect = document.getElementById('update-assignee');
+            const createSelect = document.getElementById('ticket-assignee');
+            
+            let optionsHtml = '<option value="Belum Ditugaskan">Belum Ditugaskan</option>';
+            appState.staff.forEach(person => {
+                optionsHtml += `<option value="${person.name}">${person.name}</option>`;
+            });
+
+            if (updateSelect) updateSelect.innerHTML = optionsHtml;
+            if (createSelect) createSelect.innerHTML = optionsHtml;
+        }
+
+        // --- EKSPOR LAPORAN EXCEL OFFLINE (SHEETJS) ---
+        function exportToExcel() {
+            const selectedMonth = document.getElementById('excel-month').value;
+            const selectedYear = document.getElementById('excel-year').value;
+
+            const filteredTickets = appState.tickets.filter(ticket => {
+                const dateOnly = ticket.createdAt.split(' ')[0];
+                const dateParts = dateOnly.split('-');
+                
+                if (dateParts.length < 3) return false;
+
+                const ticketYear = dateParts[0];
+                const ticketMonth = dateParts[1];
+
+                return ticketYear === selectedYear && ticketMonth === selectedMonth;
+            });
+
+            if (filteredTickets.length === 0) {
+                showToast("Tidak ditemukan tiket keluhan pada bulan & tahun terpilih.", "warning");
+                return;
+            }
+
+            const excelRows = filteredTickets.map(t => ({
+                "ID Tiket": t.id,
+                "Tanggal Dibuat": t.createdAt,
+                "Judul Keluhan": t.title,
+                "Kategori": t.category,
+                "Prioritas": t.priority,
+                "Status": t.status,
+                "Nama Pelapor": t.requester,
+                "Departemen": t.department,
+                "Detail Masalah": t.description,
+                "Teknisi Penanggung Jawab": t.assignedTo,
+                "Catatan / Solusi Teknisi": t.resolution || "-"
+            }));
+
+            try {
+                const worksheet = XLSX.utils.json_to_sheet(excelRows);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, "Data_Tiket_IT");
+
+                const colWidths = excelRows.reduce((widths, row) => {
+                    Object.keys(row).forEach((key, colIdx) => {
+                        const cellValue = row[key] ? row[key].toString() : "";
+                        widths[colIdx] = Math.max(widths[colIdx] || 10, cellValue.length, key.length);
+                    });
+                    return widths;
+                }, []);
+                worksheet['!cols'] = colWidths.map(w => ({ wch: Math.min(w + 3, 50) }));
+
+                const monthNames = [
+                    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+                    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+                ];
+                const activeMonthName = monthNames[parseInt(selectedMonth) - 1];
+                const fileName = `Laporan_IT_Support_${activeMonthName}_${selectedYear}.xlsx`;
+
+                XLSX.writeFile(workbook, fileName);
+                showToast(`Laporan ${activeMonthName} ${selectedYear} sukses diunduh!`, "success");
+            } catch (error) {
+                console.error(error);
+                showToast("Terjadi kegagalan saat menyusun dokumen Excel.", "warning");
+            }
+        }
+
+        // --- EKSPOR / IMPOR DATA CADANGAN JSON ---
+        function exportData() {
+            const dataStr = JSON.stringify(appState, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `it_ticketing_export_${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            showToast("Berkas cadangan data IT berhasil diunduh!", "success");
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    
+                    if (parsed && Array.isArray(parsed.tickets) && Array.isArray(parsed.staff)) {
+                        appState.tickets = parsed.tickets;
+                        appState.staff = parsed.staff;
+                        
+                        saveToLocalStorage();
+                        
+                        renderDashboard();
+                        renderTicketsList();
+                        renderStaff();
+                        populateAssigneeSelect();
+
+                        showToast("Data IT Helpdesk berhasil dipulihkan dari berkas JSON!", "success");
+                    } else {
+                        showToast("Format berkas JSON tidak sesuai untuk pemulihan.", "warning");
+                    }
+                } catch (error) {
+                    showToast("Gagal membaca berkas JSON. Format rusak.", "warning");
+                }
+            };
+            reader.readAsText(file);
+            document.getElementById('import-file-input').value = '';
+        }
+
+        // --- TOAST NOTIFIKASI INDAH ---
+        let toastTimeout;
+        function showToast(message, type = 'info') {
+            const banner = document.getElementById('toast-banner');
+            const msgEl = document.getElementById('toast-message');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.innerText = message;
+
+            if (type === 'success') {
+                iconEl.innerHTML = `<svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            } else if (type === 'warning') {
+                iconEl.innerHTML = `<svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>`;
+            } else {
+                iconEl.innerHTML = `<svg class="w-5 h-5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>`;
+            }
+
+            banner.classList.remove('hidden');
+            banner.classList.add('flex', 'fixed', 'bottom-4', 'right-4', 'z-50', 'max-w-md');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                closeToast();
+            }, 5000);
+        }
+
+        function closeToast() {
+            const banner = document.getElementById('toast-banner');
+            banner.classList.add('hidden');
+            banner.classList.remove('flex', 'fixed', 'bottom-4', 'right-4', 'z-50');
+        }
+    </script>
+</body>
+</html>
